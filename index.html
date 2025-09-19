@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice Recorder</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .description {
+            text-align: center;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+            color: #e0e0e0;
+        }
+        
+        .visualizer {
+            width: 100%;
+            height: 150px;
+            margin-bottom: 2rem;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .visualizer-bars {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            height: 100%;
+            padding: 0 10px;
+            gap: 2px;
+        }
+        
+        .visualizer-bar {
+            width: 12px;
+            background: linear-gradient(to top, #ff416c, #ff4b2b);
+            border-radius: 3px 3px 0 0;
+            transition: height 0.1s ease;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .record-btn {
+            background: linear-gradient(to right, #ff416c, #ff4b2b);
+            color: white;
+        }
+        
+        .record-btn:hover {
+            background: linear-gradient(to right, #ff4b2b, #ff416c);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 75, 43, 0.4);
+        }
+        
+        .stop-btn {
+            background: linear-gradient(to right, #1e3c72, #2a5298);
+            color: white;
+        }
+        
+        .stop-btn:hover {
+            background: linear-gradient(to right, #2a5298, #1e3c72);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(42, 82, 152, 0.4);
+        }
+        
+        .play-btn {
+            background: linear-gradient(to right, #00b09b, #96c93d);
+            color: white;
+        }
+        
+        .play-btn:hover {
+            background: linear-gradient(to right, #96c93d, #00b09b);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 176, 155, 0.4);
+        }
+        
+        .download-btn {
+            background: linear-gradient(to right, #ff9966, #ff5e62);
+            color: white;
+        }
+        
+        .download-btn:hover {
+            background: linear-gradient(to right, #ff5e62, #ff9966);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 94, 98, 0.4);
+        }
+        
+        button:disabled {
+            background: #555;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .recordings-list {
+            width: 100%;
+            margin-top: 2rem;
+        }
+        
+        .recordings-list h2 {
+            margin-bottom: 1rem;
+            text-align: center;
+            font-size: 1.5rem;
+        }
+        
+        .recording-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .recording-item audio {
+            flex-grow: 1;
+            margin-right: 1rem;
+            height: 40px;
+        }
+        
+        .recording-item button {
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+        }
+        
+        .status {
+            text-align: center;
+            margin: 1rem 0;
+            padding: 1rem;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+        
+        .recording {
+            background: rgba(255, 75, 43, 0.2);
+            color: #ffcccb;
+        }
+        
+        .ready {
+            background: rgba(0, 176, 155, 0.2);
+            color: #90ee90;
+        }
+        
+        .instructions {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-top: 2rem;
+        }
+        
+        .instructions h2 {
+            margin-bottom: 1rem;
+            color: #ffcc00;
+        }
+        
+        .instructions ol {
+            padding-left: 1.5rem;
+            line-height: 1.8;
+        }
+        
+        .instructions li {
+            margin-bottom: 0.8rem;
+        }
+        
+        .github-link {
+            margin-top: 2rem;
+            text-align: center;
+        }
+        
+        .github-link a {
+            color: #ffcc00;
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .github-link a:hover {
+            text-decoration: underline;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 1.5rem;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            button {
+                padding: 0.7rem 1.2rem;
+                font-size: 0.9rem;
+            }
+            
+            .recording-item {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .recording-item audio {
+                width: 100%;
+                margin-right: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Voice Recorder</h1>
+        <p class="description">Record your voice directly in the browser. Perfect for notes, memos, and audio messages.</p>
+        
+        <div class="visualizer">
+            <div class="visualizer-bars" id="visualizer"></div>
+        </div>
+        
+        <div class="controls">
+            <button id="recordBtn" class="record-btn">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                    <circle cx="8" cy="8" r="6"></circle>
+                </svg>
+                Start Recording
+            </button>
+            <button id="stopBtn" class="stop-btn" disabled>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                    <rect x="4" y="4" width="8" height="8"></rect>
+                </svg>
+                Stop Recording
+            </button>
+            <button id="playBtn" class="play-btn" disabled>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M4 4L12 8L4 12Z"></path>
+                </svg>
+                Play Recording
+            </button>
+            <button id="downloadBtn" class="download-btn" disabled>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M14 10.5V12.5C14 13.0523 13.5523 13.5 13 13.5H3C2.44772 13.5 2 13.0523 2 12.5V10.5"></path>
+                    <path d="M11.5 7.5L8 10.5L4.5 7.5"></path>
+                    <path d="M8 10.5L8 2.5"></path>
+                </svg>
+                Download Recording
+            </button>
+        </div>
+        
+        <div id="status" class="status ready">Ready to record</div>
+        
+        <div class="recordings-list">
+            <h2>Your Recordings</h2>
+            <div id="recordingsContainer"></div>
+        </div>
+        
+        <div class="instructions">
+            <h2>How to use:</h2>
+            <ol>
+                <li>Click "Start Recording" - the browser will ask for microphone permission</li>
+                <li>Speak into your microphone - you'll see the visualizer respond to your voice</li>
+                <li>Click "Stop Recording" when you're finished</li>
+                <li>Use "Play Recording" to listen to your audio</li>
+                <li>Click "Download Recording" to save it as an MP3 file</li>
+                <li>All recordings are stored in your browser (they won't be uploaded anywhere)</li>
+            </ol>
+        </div>
+        
+        <div class="github-link">
+            <a href="https://github.com" target="_blank">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M8 0C3.58 0 0 3.58 0 8C0 11.54 2.29 14.53 5.47 15.59C5.87 15.66 6.02 15.42 6.02 15.21C6.02 15.02 6.01 14.39 6.01 13.72C4 14.09 3.48 13.23 3.32 12.78C3.23 12.55 2.84 11.84 2.5 11.65C2.22 11.5 1.82 11.13 2.49 11.12C3.12 11.11 3.57 11.7 3.72 11.94C4.44 13.15 5.59 12.81 6.05 12.6C6.12 12.08 6.33 11.73 6.56 11.53C4.78 11.33 2.92 10.64 2.92 7.58C2.92 6.71 3.23 5.99 3.74 5.43C3.66 5.23 3.38 4.41 3.82 3.31C3.82 3.31 4.49 3.1 6.02 4.13C6.66 3.95 7.34 3.86 8.02 3.86C8.7 3.86 9.38 3.95 10.02 4.13C11.55 3.09 12.22 3.31 12.22 3.31C12.66 4.41 12.38 5.23 12.3 5.43C12.81 5.99 13.12 6.7 13.12 7.58C13.12 10.65 11.25 11.33 9.47 11.53C9.76 11.78 10.01 12.26 10.01 13.01C10.01 14.08 10 14.94 10 15.21C10 15.42 10.15 15.67 10.55 15.59C13.71 14.53 16 11.53 16 8C16 3.58 12.42 0 8 0Z"></path>
+                </svg>
+                View on GitHub
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // DOM elements
+        const recordBtn = document.getElementById('recordBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const playBtn = document.getElementById('playBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const status = document.getElementById('status');
+        const visualizer = document.getElementById('visualizer');
+        const recordingsContainer = document.getElementById('recordingsContainer');
+        
+        // Audio context and variables
+        let audioContext;
+        let mediaRecorder;
+        let audioStream;
+        let audioChunks = [];
+        let audioBlob;
+        let audioUrl;
+        let audioElement;
+        let analyser;
+        let visualizationBars = [];
+        
+        // Create visualization bars
+        function createVisualizer() {
+            visualizer.innerHTML = '';
+            visualizationBars = [];
+            
+            for (let i = 0; i < 32; i++) {
+                const bar = document.createElement('div');
+                bar.className = 'visualizer-bar';
+                bar.style.height = '2px';
+                visualizer.appendChild(bar);
+                visualizationBars.push(bar);
+            }
+        }
+        
+        // Check if browser supports audio recording
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            status.textContent = 'Your browser does not support audio recording. Please use a modern browser like Chrome, Firefox, or Edge.';
+            status.className = 'status recording';
+            recordBtn.disabled = true;
+        } else {
+            createVisualizer();
+        }
+        
+        // Start recording function
+        async function startRecording() {
+            try {
+                status.textContent = 'Accessing microphone...';
+                status.className = 'status recording';
+                
+                // Get audio stream
+                audioStream = await navigator.mediaDevices.getUserMedia({ 
+                    audio: {
+                        channelCount: 1,
+                        sampleRate: 44100,
+                        echoCancellation: true,
+                        noiseSuppression: true
+                    } 
+                });
+                
+                // Set up audio context and analyser for visualization
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                analyser = audioContext.createAnalyser();
+                analyser.fftSize = 256;
+                
+                const source = audioContext.createMediaStreamSource(audioStream);
+                source.connect(analyser);
+                
+                // Set up media recorder
+                mediaRecorder = new MediaRecorder(audioStream);
+                
+                mediaRecorder.ondataavailable = (event) => {
+                    if (event.data.size > 0) {
+                        audioChunks.push(event.data);
+                    }
+                };
+                
+                mediaRecorder.onstop = () => {
+                    audioBlob = new Blob(audioChunks, { type: 'audio/mp3' });
+                    audioUrl = URL.createObjectURL(audioBlob);
+                    
+                    // Create audio element for playback
+                    audioElement = new Audio(audioUrl);
+                    
+                    // Enable play and download buttons
+                    playBtn.disabled = false;
+                    downloadBtn.disabled = false;
+                    
+                    // Add to recordings list
+                    addRecordingToList(audioUrl);
+                    
+                    status.textContent = 'Recording completed. Ready to play or download.';
+                    status.className = 'status ready';
+                    
+                    // Stop all tracks
+                    audioStream.getTracks().forEach(track => track.stop());
+                };
+                
+                // Start recording
+                mediaRecorder.start();
+                audioChunks = [];
+                
+                // Start visualization
+                visualize();
+                
+                // Update UI
+                recordBtn.disabled = true;
+                stopBtn.disabled = false;
+                
+                status.textContent = 'Recording in progress...';
+                status.className = 'status recording';
+                
+            } catch (err) {
+                console.error('Error starting recording:', err);
+                status.textContent = 'Error starting recording: ' + err.message;
+                status.className = 'status recording';
+                recordBtn.disabled = false;
+            }
+        }
+        
+        // Stop recording function
+        function stopRecording() {
+            if (mediaRecorder && mediaRecorder.state === 'recording') {
+                mediaRecorder.stop();
+                
+                recordBtn.disabled = false;
+                stopBtn.disabled = true;
+                
+                // Stop visualization
+                cancelAnimationFrame(visualize);
+            }
+        }
+        
+        // Play recording function
+        function playRecording() {
+            if (audioElement) {
+                audioElement.play();
+                status.textContent = 'Playing recording...';
+                status.className = 'status recording';
+                
+                audioElement.onended = () => {
+                    status.textContent = 'Playback finished';
+                    status.className = 'status ready';
+                };
+            }
+        }
+        
+        // Download recording function
+        function downloadRecording() {
+            if (audioBlob) {
+                const a = document.createElement('a');
+                a.href = audioUrl;
+                a.download = `voice-recording-${new Date().toISOString().slice(0, 19)}.mp3`;
+                a.click();
+            }
+        }
+        
+        // Add recording to list
+        function addRecordingToList(url) {
+            const recordingItem = document.createElement('div');
+            recordingItem.className = 'recording-item';
+            
+            const audio = document.createElement('audio');
+            audio.controls = true;
+            audio.src = url;
+            
+            const download = document.createElement('button');
+            download.className = 'download-btn';
+            download.innerHTML = 'Download';
+            download.onclick = function() {
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `voice-recording-${new Date().toISOString().slice(0, 19)}.mp3`;
+                a.click();
+            };
+            
+            recordingItem.appendChild(audio);
+            recordingItem.appendChild(download);
+            
+            recordingsContainer.insertBefore(recordingItem, recordingsContainer.firstChild);
+        }
+        
+        // Visualization function
+        function visualize() {
+            if (!analyser) return;
+            
+            const bufferLength = analyser.frequencyBinCount;
+            const dataArray = new Uint8Array(bufferLength);
+            analyser.getByteFrequencyData(dataArray);
+            
+            // Update visualization bars
+            for (let i = 0; i < visualizationBars.length; i++) {
+                const value = dataArray[i * 2] / 255;
+                const height = Math.max(2, value * 150);
+                visualizationBars[i].style.height = `${height}px`;
+            }
+            
+            requestAnimationFrame(visualize);
+        }
+        
+        // Event listeners
+        recordBtn.addEventListener('click', startRecording);
+        stopBtn.addEventListener('click', stopRecording);
+        playBtn.addEventListener('click', playRecording);
+        downloadBtn.addEventListener('click', downloadRecording);
+    </script>
+</body>
+</html>
